@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hospital Renovation - Tender & Cost Estimation</title>
+  <link rel="icon" type="image/jpeg" href="71118.jpg" />
+  <style>
+    :root {
+      --bg: #F4F6F9;
+      --card: #FFFFFF;
+      --primary: #1E293B;
+      --accent: #2563EB;
+      --accent-dark: #1E40AF;
+      --green: #16A34A;
+      --red: #DC2626;
+      --muted: #64748B;
+      --green-tint: #DCFCE7;
+      --red-tint: #FEE2E2;
+      --gray-tint: #F1F5F9;
+      --blue-tint: #EFF6FF;
+      --row-on: #DBEAFE;
+      --splash-bg: #283747;
+      --splash-dark: #202D3A;
+      --splash-green: #4ADE80;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--primary);
+    }
+
+    /* ================= SPLASH SCREEN ================= */
+    #splash-overlay {
+      position: fixed;
+      inset: 0;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.45s ease;
+    }
+    #splash-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .splash-box {
+      width: 92%;
+      max-width: 880px;
+      height: 480px;
+      background: var(--splash-bg);
+      border-radius: 14px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.45);
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      overflow: hidden;
+      position: relative;
+      color: #fff;
+    }
+    .splash-left {
+      padding: 28px 30px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .splash-logo-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .splash-logo-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      font-weight: 900;
+      color: #3B82F6;
+      line-height: 1;
+      overflow: hidden;
+    }
+    .splash-logo-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .slides-viewport {
+      position: relative;
+      height: 270px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      transition: transform 0.45s ease-in-out, opacity 0.45s ease-in-out;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .slide.out-left { transform: translateX(-105%); opacity: 0; }
+    .slide.in-right { transform: translateX(105%); opacity: 0; }
+    .slide.active { transform: translateX(0); opacity: 1; }
+
+    .splash-title { font-size: 30px; font-weight: 800; margin: 0; }
+    .splash-sub { font-size: 18px; color: #CBD5E1; margin: 6px 0 12px; }
+    .splash-line { width: 140px; height: 4px; background: var(--splash-green); border-radius: 2px; margin-bottom: 14px; }
+    .splash-tagline { font-size: 12.5px; color: #E2E8F0; margin-bottom: 14px; }
+    .splash-overview {
+      background: var(--splash-dark);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 12px;
+      line-height: 1.65;
+      color: #CBD5E1;
+    }
+
+    .team-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--splash-green);
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .team-header span:first-child { color: var(--splash-green); font-weight: 800; font-size: 14px; }
+    .team-header span:last-child { color: #94A3B8; font-size: 12px; }
+    .team-row {
+      background: var(--splash-dark);
+      border-radius: 6px;
+      padding: 7px 10px;
+      margin-bottom: 6px;
+      display: grid;
+      grid-template-columns: 26px 1fr 72px;
+      align-items: center;
+      font-size: 12px;
+    }
+    .team-idx { color: #94A3B8; font-weight: 700; text-align: center; }
+    .team-name { color: #fff; font-weight: 600; }
+    .team-seat { color: var(--splash-green); font-weight: 700; text-align: right; }
+
+    .splash-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .prog-wrap { flex: 1; }
+    .prog-track { height: 5px; background: #3E4F61; border-radius: 4px; overflow: hidden; margin-bottom: 6px; }
+    .prog-fill { height: 100%; width: 5%; background: var(--splash-green); transition: width 0.25s linear; }
+    .splash-status { font-size: 12px; color: #CBD5E1; }
+    .dots { display: flex; gap: 6px; }
+    .dot { width: 10px; height: 6px; border-radius: 4px; background: #3E4F61; transition: all 0.3s; }
+    .dot.active { width: 22px; background: var(--splash-green); }
+
+    .splash-right {
+      background: linear-gradient(160deg, #1b2836 0%, #0f172a 100%);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 24px;
+    }
+    .splash-right img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.92;
+    }
+    .splash-ver {
+      position: relative;
+      z-index: 2;
+      background: rgba(15, 23, 42, 0.72);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      color: #E2E8F0;
+    }
+
+    /* ================= MAIN APP ================= */
+    .app-wrap {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    .header {
+      background: var(--primary);
+      color: #fff;
+      border-radius: 8px;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .header-title img { width: 34px; height: 34px; border-radius: 8px; }
+    .header-sub { font-size: 12px; color: #CBD5E1; }
+
+    .body-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.6fr;
+      gap: 12px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .body-grid { grid-template-columns: 1fr; }
+      .splash-box { grid-template-columns: 1fr; height: auto; }
+      .splash-right { display: none; }
+    }
+
+    .col { display: flex; flex-direction: column; gap: 12px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .panel-title {
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      border-bottom: 1px solid #E2E8F0;
+      background: #F8FAFC;
+    }
+    .panel-body { padding: 12px; }
+
+    /* Chart */
+    .chart-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+    }
+    select, input[type="number"] {
+      padding: 6px 8px;
+      border: 1px solid #CBD5E1;
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-family: inherit;
+      color: var(--primary);
+      background: #fff;
+    }
+    .chart-title { font-size: 12px; font-weight: 700; text-align: center; margin-bottom: 10px; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 145px 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-size: 11px;
+    }
+    .bar-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; color: var(--primary); }
+    .bar-track { display: flex; align-items: center; gap: 6px; }
+    .bar-fill { height: 18px; background: var(--accent); border-radius: 3px; min-width: 2px; transition: width 0.25s; }
+    .bar-fill.top { background: var(--accent-dark); }
+    .bar-val { font-size: 10.5px; color: var(--primary); white-space: nowrap; }
+
+    /* Inputs */
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr 74px 100px 112px;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+    }
+    .inputs-cap { font-size: 10.5px; font-weight: 700; color: var(--muted); text-align: center; }
+    .inputs-grid input[type="number"] { width: 100%; text-align: right; }
+    .inputs-grid input.center { text-align: center; }
+    .span-2 { grid-column: span 2; }
+    .span-4 { grid-column: span 4; }
+    .btn {
+      padding: 9px 12px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-accent { background: var(--accent); color: #fff; font-size: 14px; }
+    .btn-accent:hover { background: var(--accent-dark); }
+    .btn-gray { background: var(--gray-tint); color: var(--primary); font-size: 12px; }
+    .btn-gray:hover { background: #E2E8F0; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; grid-column: span 4; }
+
+    /* Table */
+    .table-wrap { max-height: 495px; overflow: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #F1F5F9;
+      padding: 8px 6px;
+      border-bottom: 1px solid #CBD5E1;
+      text-align: left;
+      z-index: 2;
+      white-space: nowrap;
+    }
+    tbody td { padding: 5px 6px; border-bottom: 1px solid #E2E8F0; }
+    tbody tr:nth-child(even) { background: #F8FAFC; }
+    tbody tr.active-row { background: var(--row-on) !important; }
+    td input[type="number"] { width: 82px; padding: 3px 5px; font-size: 11.5px; text-align: right; }
+    td.total-col { font-weight: 700; text-align: right; white-space: nowrap; }
+
+    /* Summary */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 768px) {
+      .cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi-card {
+      background: var(--blue-tint);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-title { font-size: 10px; font-weight: 700; color: var(--muted); }
+    .kpi-val { font-size: 18px; font-weight: 800; color: var(--primary); }
+    .kpi-sub { font-size: 10.5px; color: var(--muted); }
+    .breakdown { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SPLASH SCREEN ================= -->
+  <div id="splash-overlay">
+    <div class="splash-box">
+      <div class="splash-left">
+        <div class="splash-logo-row">
+          <div class="splash-logo-circle">
+            <img src="71118.jpg" alt="App Icon" onerror="this.style.display='none'; this.parentNode.textContent='+';" />
+          </div>
+          <div>
+            <div style="font-size:13px; color:#94A3B8;">Engineering Software Project</div>
+            <div style="font-size:15px; font-weight:700;">Hospital Tender App v2.0</div>
+          </div>
+        </div>
+
+        <div class="slides-viewport">
+          <!-- Slide 1 -->
+          <div class="slide active" id="slide-1">
+            <h1 class="splash-title">Hospital Renovation</h1>
+            <div class="splash-sub">Tender &amp; Cost Estimation</div>
+            <div class="splash-line"></div>
+            <div class="splash-tagline">Estimate costs &nbsp;|&nbsp; Compare with contract value &nbsp;|&nbsp; Know your profit</div>
+            <div class="splash-overview">
+              • 55-Item Engineering BOQ Database (Electrical, Mechanical &amp; Med Gas, Civil)<br />
+              • Flexible Staff Costing (% of Installation or Fixed EGP) &amp; Tender Entry Fees<br />
+              • Instant Net Profit / Loss Evaluation &amp; Interactive Cost-Driver Charts
+            </div>
+          </div>
+          <!-- Slide 2 -->
+          <div class="slide in-right" id="slide-2">
+            <div class="team-header">
+              <span>POWERED BY</span>
+              <span>Engineering Team (1 - 5)</span>
+            </div>
+            <div id="team-part-1"></div>
+          </div>
+          <!-- Slide 3 -->
+          <div class="slide in-right" id="slide-3">
+            <div class="team-header">
+              <span>POWERED BY</span>
+              <span>Engineering Team (6 - 10)</span>
+            </div>
+            <div id="team-part-2"></div>
+          </div>
+        </div>
+
+        <div class="splash-footer">
+          <div class="prog-wrap">
+            <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+            <div class="splash-status" id="splash-status">Loading, please wait...</div>
+          </div>
+          <div class="dots">
+            <div class="dot active" id="dot-1"></div>
+            <div class="dot" id="dot-2"></div>
+            <div class="dot" id="dot-3"></div>
+          </div>
+          <button class="btn btn-gray" style="padding:5px 10px; font-size:11px;" onclick="hideSplash()">Skip</button>
+        </div>
+      </div>
+
+      <div class="splash-right">
+        <img src="71117.jpg" alt="Splash" onerror="this.style.display='none';" />
+        <div class="splash-ver">v2.0 | All amounts in EGP</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN APPLICATION ================= -->
+  <div class="app-wrap">
+    <div class="header">
+      <div class="header-title">
+        <img src="71118.jpg" alt="icon" onerror="this.style.display='none';" />
+        <span>Hospital Renovation &nbsp;|&nbsp; Tender &amp; Cost Estimation</span>
+      </div>
+      <div class="header-sub">All amounts in EGP - only items with Qty &gt; 0 are counted</div>
+    </div>
+
+    <div class="body-grid">
+      <!-- LEFT COLUMN -->
+      <div class="col">
+        <div class="panel">
+          <div class="panel-title">Cost Drivers</div>
+          <div class="panel-body">
+            <div class="chart-controls">
+              <label for="ddView"><strong>View:</strong></label>
+              <select id="ddView">
+                <option value="Top 10 items">Top 10 items</option>
+                <option value="By category">By category</option>
+                <option value="By cost type">By cost type</option>
+              </select>
+            </div>
+            <div id="chart-container"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Tender Inputs</div>
+          <div class="panel-body">
+            <div class="inputs-grid">
+              <div></div>
+              <div class="inputs-cap">Count</div>
+              <div class="inputs-cap">Rate / person</div>
+              <div class="inputs-cap">Rate type</div>
+
+              <label>Tender entry cost (documents / bid bond)</label>
+              <input type="number" id="efBid" min="0" step="any" class="span-2" />
+              <span style="color:var(--muted);">EGP</span>
+
+              <label>Contract / BOQ value</label>
+              <input type="number" id="efContract" min="0" step="any" class="span-2" />
+              <span style="color:var(--muted);">EGP</span>
+
+              <label>Engineers</label>
+              <input type="number" id="efEngN" min="0" step="1" class="center" />
+              <input type="number" id="efEngR" min="0" step="any" />
+              <select id="ddEng">
+                <option value="% of install">% of install</option>
+                <option value="EGP">EGP</option>
+              </select>
+
+              <label>Workers</label>
+              <input type="number" id="efWorkN" min="0" step="1" class="center" />
+              <input type="number" id="efWorkR" min="0" step="any" />
+              <select id="ddWork">
+                <option value="% of install">% of install</option>
+                <option value="EGP">EGP</option>
+              </select>
+
+              <label>Administrative staff</label>
+              <input type="number" id="efAdminN" min="0" step="1" class="center" />
+              <input type="number" id="efAdminR" min="0" step="any" />
+              <select id="ddAdmin">
+                <option value="% of install">% of install</option>
+                <option value="EGP">EGP</option>
+              </select>
+
+              <button class="btn btn-accent span-4" id="btnCalc">Calculate &amp; Update Results</button>
+              <div class="btn-row">
+                <button class="btn btn-gray" id="btnReset">Reset all quantities to 0</button>
+                <button class="btn btn-gray" id="btnSample">Load sample quantities</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="col">
+        <div class="panel">
+          <div class="panel-title">Resources &amp; Items (editable: Unit Price, Qty, Transport, Install)</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Category</th>
+                  <th>Unit</th>
+                  <th>Unit Price</th>
+                  <th>Qty</th>
+                  <th>Transport / unit</th>
+                  <th>Install / unit</th>
+                  <th style="text-align:right;">Line Total</th>
+                </tr>
+              </thead>
+              <tbody id="tblBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Tender Summary</div>
+          <div class="panel-body">
+            <div class="cards-grid">
+              <div class="kpi-card">
+                <div class="kpi-title">TOTAL PROJECT COST</div>
+                <div class="kpi-val" id="cardCostVal">-</div>
+                <div class="kpi-sub" id="cardCostSub"></div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-title">CONTRACT / TENDER VALUE</div>
+                <div class="kpi-val" id="cardContractVal">-</div>
+                <div class="kpi-sub">Bill of quantities / contract</div>
+              </div>
+              <div class="kpi-card" id="cardProfitBox">
+                <div class="kpi-title">NET PROFIT / LOSS</div>
+                <div class="kpi-val" id="cardProfitVal">-</div>
+                <div class="kpi-sub" id="cardProfitSub"></div>
+              </div>
+              <div class="kpi-card" id="cardStatusBox">
+                <div class="kpi-title">PROJECT STATUS</div>
+                <div class="kpi-val" id="cardStatusVal">-</div>
+                <div class="kpi-sub" id="cardStatusSub"></div>
+              </div>
+            </div>
+            <div class="breakdown" id="lblBreak"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const TEAM = [
+    { name: "Mohamed Mostafa Sabry Sayed Ahmed", seat: 71 },
+    { name: "Mohamed Nabil Ali Ismail Abou Zaid", seat: 72 },
+    { name: "Mohamed Wael Mohamed Hassan El-Tamamy", seat: 73 },
+    { name: "Mohamed Wahid Abdel-Hady Hamed Fouda", seat: 74 },
+    { name: "Mahmoud Ibrahim Mohamed Elwan Sweif", seat: 75 },
+    { name: "Mahmoud Ibrahim Yehia Ibrahim El-Marakby", seat: 76 },
+    { name: "Mahmoud El-Sayed Mohamed El-Sayed El-Hayes", seat: 77 },
+    { name: "Mahmoud Hamdan Mohamed El-Shahat Ahmed", seat: 78 },
+    { name: "Mahmoud Kamel Mostafa Kamel El-Galy", seat: 79 },
+    { name: "Mahmoud Mohamed Khattab Hassan Sakr", seat: 80 }
+  ];
+
+  const E = "Electrical";
+  const M = "Mechanical & Med Gas";
+  const K = "Civil & Finishing";
+
+  const BASE_DB = [
+    // Electrical
+    ["MCB 16A 1P", E, "pcs", 85, 1, 20, 400],
+    ["MCB 32A 3P", E, "pcs", 320, 2, 45, 60],
+    ["MCCB 100A 3P", E, "pcs", 2800, 10, 150, 12],
+    ["MCCB 250A 3P", E, "pcs", 7500, 20, 300, 4],
+    ["RCCB 40A 30mA", E, "pcs", 950, 3, 60, 40],
+    ["ACB 1600A 3P/4P", E, "pcs", 85000, 400, 3500, 1],
+    ["Power cable 3x2.5 mm2 Cu/PVC", E, "m", 38, 0.5, 6, 6000],
+    ["Power cable 3x4 mm2 Cu/PVC", E, "m", 55, 0.6, 7, 3000],
+    ["Power cable 4x16 mm2 Cu/XLPE", E, "m", 210, 1.5, 18, 800],
+    ["Power cable 4x95 mm2 Cu/XLPE", E, "m", 1250, 6, 60, 150],
+    ["Control cable 4x1.5 mm2 shielded", E, "m", 30, 0.4, 5, 1000],
+    ["Fire-resistant cable 3x2.5 mm2", E, "m", 95, 0.6, 10, 1500],
+    ["Cable tray 100x50 perforated", E, "m", 145, 3, 25, 800],
+    ["Cable ladder 300x75 heavy duty", E, "m", 380, 6, 40, 300],
+    ["Distribution board 24-way", E, "pcs", 6500, 40, 600, 20],
+    ["Main LV panel (MDB)", E, "pcs", 185000, 800, 9000, 1],
+    ["Socket outlet 13A double", E, "pcs", 120, 0.5, 35, 600],
+    ["Light switch 1-gang", E, "pcs", 55, 0.3, 25, 500],
+    ["LED panel light 60x60 40W", E, "pcs", 420, 1, 60, 900],
+    ["Emergency light 3h maintained", E, "pcs", 650, 1, 70, 150],
+    ["Exit sign LED", E, "pcs", 480, 1, 60, 60],
+    ["Earthing rod copper 1.5 m", E, "pcs", 520, 3, 150, 30],
+    ["Earthing bare copper 50 mm2", E, "m", 520, 2, 30, 250],
+    ["Addressable smoke detector", E, "pcs", 750, 1, 90, 300],
+    // Mechanical & Medical gases
+    ["PPR pipe 32 mm (water)", M, "m", 55, 1, 12, 800],
+    ["uPVC drain pipe 110 mm", M, "m", 120, 3, 20, 600],
+    ["Copper pipe 22 mm (medical gas)", M, "m", 380, 2, 60, 500],
+    ["Steel pipe 4in (chilled water)", M, "m", 650, 15, 110, 300],
+    ["Gate valve 2in", M, "pcs", 950, 5, 80, 40],
+    ["Medical gas zone valve box", M, "pcs", 7500, 10, 450, 20],
+    ["Medical gas outlet (O2 terminal)", M, "pcs", 2400, 1, 180, 80],
+    ["Pipe fittings set (elbow/tee)", M, "set", 600, 2, 80, 200],
+    ["Fan coil unit 2 TR", M, "pcs", 14500, 60, 1500, 40],
+    ["Galvanized ductwork", M, "m2", 520, 5, 95, 700],
+    ["Thermal insulation (pipes/ducts)", M, "m2", 160, 1, 25, 1000],
+    ["Floor drain stainless steel", M, "pcs", 380, 1, 50, 40],
+    ["Hands-free wash basin", M, "pcs", 4800, 8, 450, 30],
+    ["Sprinkler head (fire fighting)", M, "pcs", 180, 1, 40, 350],
+    // Civil & Finishing
+    ["Cement", K, "ton", 4200, 120, 250, 60],
+    ["Sand", K, "m3", 280, 40, 60, 150],
+    ["Red brick (per 1000)", K, "1000", 2600, 150, 400, 25],
+    ["Gypsum board partition 12.5 mm", K, "m2", 210, 3, 85, 1800],
+    ["Cement plaster work", K, "m2", 35, 0.5, 60, 4000],
+    ["Hygienic epoxy paint", K, "m2", 90, 0.5, 35, 5000],
+    ["Anti-bacterial PVC medical floor", K, "m2", 650, 4, 120, 3000],
+    ["Ceramic wall tiles 30x60", K, "m2", 280, 4, 90, 1200],
+    ["Porcelain floor tiles 60x60", K, "m2", 360, 5, 100, 800],
+    ["Washable suspended ceiling tiles", K, "m2", 310, 3, 70, 2500],
+    ["Steel rebar", K, "ton", 38000, 300, 2500, 8],
+    ["Ready-mix concrete C30", K, "m3", 2600, 0, 300, 100],
+    ["Hermetic hospital door", K, "pcs", 28000, 120, 2200, 15],
+    ["Fire door 90 min", K, "pcs", 18500, 100, 1800, 20],
+    ["Aluminium window", K, "m2", 4200, 20, 350, 100],
+    ["Waterproofing membrane", K, "m2", 220, 2, 45, 600],
+    ["Lead lining (X-ray rooms)", K, "m2", 2200, 10, 300, 40]
+  ];
+
+  const STORAGE_KEY = "HospitalTenderApp_v2_state";
+  let items = BASE_DB.map(r => ({
+    item: r[0], category: r[1], unit: r[2],
+    unitPrice: r[3], transport: r[4], install: r[5],
+    defaultQty: r[6], qty: r[6]
+  }));
+
+  const defaultInputs = {
+    bid: 50000, contract: 16500000,
+    engCount: 3, engRate: 5, engMode: "% of install",
+    workCount: 10, workRate: 1, workMode: "% of install",
+    admCount: 2, admRate: 15000, admMode: "EGP",
+    chartView: "Top 10 items"
+  };
+
+  function fmtNum(x) {
+    return Math.round(x).toLocaleString("en-US");
+  }
+  function fmtMoney(x) {
+    return fmtNum(x) + " EGP";
+  }
+  function shortName(s) {
+    return s.length > 26 ? s.slice(0, 23) + "..." : s;
+  }
+
+  function renderTeamSplash() {
+    const p1 = document.getElementById("team-part-1");
+    const p2 = document.getElementById("team-part-2");
+    TEAM.forEach((m, i) => {
+      const html = `<div class="team-row">
+        <div class="team-idx">${i + 1}</div>
+        <div class="team-name">${m.name}</div>
+        <div class="team-seat">Seat: ${m.seat}</div>
+      </div>`;
+      if (i < 5) p1.innerHTML += html;
+      else p2.innerHTML += html;
+    });
+  }
+
+  let splashTimers = [];
+  function hideSplash() {
+    splashTimers.forEach(t => clearTimeout(t));
+    document.getElementById("splash-overlay").classList.add("hidden");
+  }
+  function runSplash() {
+    renderTeamSplash();
+    const fill = document.getElementById("prog-fill");
+    const status = document.getElementById("splash-status");
+    const s1 = document.getElementById("slide-1");
+    const s2 = document.getElementById("slide-2");
+    const s3 = document.getElementById("slide-3");
+    const d1 = document.getElementById("dot-1");
+    const d2 = document.getElementById("dot-2");
+    const d3 = document.getElementById("dot-3");
+
+    splashTimers.push(setTimeout(() => { fill.style.width = "30%"; }, 150));
+    splashTimers.push(setTimeout(() => {
+      s1.className = "slide out-left";
+      s2.className = "slide active";
+      d1.className = "dot"; d2.className = "dot active";
+      status.textContent = "Loading team credits (1/2)...";
+      fill.style.width = "65%";
+    }, 2200));
+    splashTimers.push(setTimeout(() => {
+      s2.className = "slide out-left";
+      s3.className = "slide active";
+      d2.className = "dot"; d3.className = "dot active";
+      status.textContent = "Loading team credits (2/2)...";
+      fill.style.width = "95%";
+    }, 4800));
+    splashTimers.push(setTimeout(() => {
+      status.textContent = "Launching application...";
+      fill.style.width = "100%";
+    }, 7000));
+    splashTimers.push(setTimeout(hideSplash, 7500));
+  }
+
+  function loadState() {
+    let st = null;
+    try { st = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) {}
+    const inp = (st && st.inputs) ? { ...defaultInputs, ...st.inputs } : defaultInputs;
+    document.getElementById("efBid").value = inp.bid;
+    document.getElementById("efContract").value = inp.contract;
+    document.getElementById("efEngN").value = inp.engCount;
+    document.getElementById("efEngR").value = inp.engRate;
+    document.getElementById("ddEng").value = inp.engMode;
+    document.getElementById("efWorkN").value = inp.workCount;
+    document.getElementById("efWorkR").value = inp.workRate;
+    document.getElementById("ddWork").value = inp.workMode;
+    document.getElementById("efAdminN").value = inp.admCount;
+    document.getElementById("efAdminR").value = inp.admRate;
+    document.getElementById("ddAdmin").value = inp.admMode;
+    document.getElementById("ddView").value = inp.chartView;
+
+    if (st && Array.isArray(st.items) && st.items.length === items.length) {
+      st.items.forEach((si, i) => {
+        items[i].unitPrice = Math.max(0, Number(si.unitPrice) || 0);
+        items[i].qty       = Math.max(0, Number(si.qty) || 0);
+        items[i].transport = Math.max(0, Number(si.transport) || 0);
+        items[i].install   = Math.max(0, Number(si.install) || 0);
+      });
+    }
+  }
+
+  function readInputs() {
+    return {
+      bid: Math.max(0, Number(document.getElementById("efBid").value) || 0),
+      contract: Math.max(0, Number(document.getElementById("efContract").value) || 0),
+      engCount: Math.max(0, Math.round(Number(document.getElementById("efEngN").value) || 0)),
+      engRate: Math.max(0, Number(document.getElementById("efEngR").value) || 0),
+      engMode: document.getElementById("ddEng").value,
+      workCount: Math.max(0, Math.round(Number(document.getElementById("efWorkN").value) || 0)),
+      workRate: Math.max(0, Number(document.getElementById("efWorkR").value) || 0),
+      workMode: document.getElementById("ddWork").value,
+      admCount: Math.max(0, Math.round(Number(document.getElementById("efAdminN").value) || 0)),
+      admRate: Math.max(0, Number(document.getElementById("efAdminR").value) || 0),
+      admMode: document.getElementById("ddAdmin").value,
+      chartView: document.getElementById("ddView").value
+    };
+  }
+
+  function saveState(inp) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        inputs: inp,
+        items: items.map(it => ({
+          unitPrice: it.unitPrice, qty: it.qty,
+          transport: it.transport, install: it.install
+        }))
+      }));
+    } catch (e) {}
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById("tblBody");
+    tbody.innerHTML = items.map((it, idx) => {
+      const tot = it.qty * (it.unitPrice + it.transport + it.install);
+      return `<tr class="${it.qty > 0 ? 'active-row' : ''}" id="row-${idx}">
+        <td>${it.item}</td>
+        <td>${it.category}</td>
+        <td>${it.unit}</td>
+        <td><input type="number" min="0" step="any" value="${it.unitPrice}" onchange="onCellChange(${idx},'unitPrice',this.value)" /></td>
+        <td><input type="number" min="0" step="any" value="${it.qty}" onchange="onCellChange(${idx},'qty',this.value)" /></td>
+        <td><input type="number" min="0" step="any" value="${it.transport}" onchange="onCellChange(${idx},'transport',this.value)" /></td>
+        <td><input type="number" min="0" step="any" value="${it.install}" onchange="onCellChange(${idx},'install',this.value)" /></td>
+        <td class="total-col" id="tot-${idx}">${it.qty > 0 ? fmtNum(tot) : '-'}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  function onCellChange(idx, field, val) {
+    const num = Math.max(0, Number(val) || 0);
+    items[idx][field] = num;
+    refreshAll();
+  }
+
+  function staffCost(count, rate, mode, installCost) {
+    const each = mode === "% of install" ? installCost * rate / 100 : rate;
+    return { total: count * each, each };
+  }
+
+  function refreshAll() {
+    const inp = readInputs();
+    let nActive = 0, materials = 0, transport = 0, install = 0;
+
+    items.forEach((it, idx) => {
+      const row = document.getElementById("row-" + idx);
+      const cell = document.getElementById("tot-" + idx);
+      if (it.qty > 0) {
+        nActive++;
+        const m = it.qty * it.unitPrice;
+        const t = it.qty * it.transport;
+        const ins = it.qty * it.install;
+        materials += m; transport += t; install += ins;
+        if (row) row.classList.add("active-row");
+        if (cell) cell.textContent = fmtNum(m + t + ins);
+      } else {
+        if (row) row.classList.remove("active-row");
+        if (cell) cell.textContent = "-";
+      }
+    });
+
+    const itemsCost = materials + transport + install;
+    const eng = staffCost(inp.engCount, inp.engRate, inp.engMode, install);
+    const work = staffCost(inp.workCount, inp.workRate, inp.workMode, install);
+    const adm = staffCost(inp.admCount, inp.admRate, inp.admMode, install);
+    const total = itemsCost + eng.total + work.total + adm.total + inp.bid;
+    const profit = inp.contract - total;
+    const margin = inp.contract > 0 ? (100 * profit / inp.contract) : NaN;
+
+    // Summary Cards
+    document.getElementById("cardCostVal").textContent = fmtMoney(total);
+    document.getElementById("cardCostSub").textContent = `${nActive} of ${items.length} items active`;
+    document.getElementById("cardContractVal").textContent = fmtMoney(inp.contract);
+
+    let col = "#1E293B", tint = "#F1F5F9", st = "BREAK-EVEN", note = "No profit, no loss";
+    if (profit > 0.5) { col = "#16A34A"; tint = "#DCFCE7"; st = "WIN"; note = "Profitable project"; }
+    else if (profit < -0.5) { col = "#DC2626"; tint = "#FEE2E2"; st = "LOSS"; note = "Cost exceeds contract"; }
+
+    const pBox = document.getElementById("cardProfitBox");
+    const pVal = document.getElementById("cardProfitVal");
+    pBox.style.background = tint;
+    pVal.style.color = col;
+    pVal.textContent = (profit >= 0 ? "+" : "") + fmtMoney(profit);
+    document.getElementById("cardProfitSub").textContent = isNaN(margin) ? "Margin: n/a" : `Margin: ${margin.toFixed(1)}% of contract`;
+
+    const sBox = document.getElementById("cardStatusBox");
+    const sVal = document.getElementById("cardStatusVal");
+    sBox.style.background = tint;
+    sVal.style.color = col;
+    sVal.textContent = st;
+    document.getElementById("cardStatusSub").textContent = note;
+
+    document.getElementById("lblBreak").textContent =
+      `Breakdown:  Materials ${fmtNum(materials)}  |  Transport ${fmtNum(transport)}  |  Installation ${fmtNum(install)}  |  ` +
+      `Engineers ${fmtNum(eng.total)} (${inp.engCount} x ${fmtNum(eng.each)})  |  ` +
+      `Workers ${fmtNum(work.total)} (${inp.workCount} x ${fmtNum(work.each)})  |  ` +
+      `Admin ${fmtNum(adm.total)} (${inp.admCount} x ${fmtNum(adm.each)})  |  Tender entry ${fmtNum(inp.bid)}`;
+
+    renderChart(inp.chartView, { materials, transport, install, eng: eng.total, work: work.total, adm: adm.total, bid: inp.bid, total, itemsCost });
+    saveState(inp);
+  }
+
+  function renderChart(view, P) {
+    const container = document.getElementById("chart-container");
+    let data = [], denom = 0, title = "";
+
+    if (view === "Top 10 items") {
+      data = items
+        .filter(it => it.qty > 0)
+        .map(it => ({ label: shortName(it.item), val: it.qty * (it.unitPrice + it.transport + it.install) }))
+        .sort((a, b) => b.val - a.val)
+        .slice(0, 10);
+      denom = P.itemsCost;
+      title = "Top items by cost (% of total items cost)";
+    } else if (view === "By category") {
+      const map = {};
+      items.filter(it => it.qty > 0).forEach(it => {
+        map[it.category] = (map[it.category] || 0) + it.qty * (it.unitPrice + it.transport + it.install);
+      });
+      data = Object.keys(map).map(k => ({ label: k, val: map[k] })).sort((a, b) => b.val - a.val);
+      denom = P.itemsCost;
+      title = "Cost by category (% of total items cost)";
+    } else {
+      data = [
+        { label: "Materials", val: P.materials },
+        { label: "Transport", val: P.transport },
+        { label: "Installation", val: P.install },
+        { label: "Engineers", val: P.eng },
+        { label: "Workers", val: P.work },
+        { label: "Admin staff", val: P.adm },
+        { label: "Tender entry fee", val: P.bid }
+      ].filter(d => d.val > 0).sort((a, b) => b.val - a.val);
+      denom = P.total;
+      title = "Cost by type (% of total project cost)";
+    }
+
+    if (!data.length || denom <= 0) {
+      container.innerHTML = `<div style="text-align:center; color:#64748B; padding:40px 10px;">No active items yet - enter a quantity &gt; 0 in the table</div>`;
+      return;
+    }
+
+    const maxVal = data[0].val;
+    container.innerHTML = `<div class="chart-title">${title}</div>` + data.map((d, i) => {
+      const w = Math.max(2, (d.val / maxVal) * 62);
+      const pct = (100 * d.val / denom).toFixed(1);
+      return `<div class="bar-row">
+        <div class="bar-label" title="${d.label}">${d.label}</div>
+        <div class="bar-track">
+          <div class="bar-fill ${i === 0 ? 'top' : ''}" style="width:${w}%"></div>
+          <div class="bar-val">${fmtNum(d.val)} (${pct}%)</div>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  document.getElementById("btnCalc").addEventListener("click", refreshAll);
+  document.getElementById("ddView").addEventListener("change", refreshAll);
+  ["efBid","efContract","efEngN","efEngR","ddEng","efWorkN","efWorkR","ddWork","efAdminN","efAdminR","ddAdmin"]
+    .forEach(id => document.getElementById(id).addEventListener("change", refreshAll));
+
+  document.getElementById("btnReset").addEventListener("click", () => {
+    items.forEach(it => it.qty = 0);
+    renderTable();
+    refreshAll();
+  });
+  document.getElementById("btnSample").addEventListener("click", () => {
+    items.forEach(it => it.qty = it.defaultQty);
+    renderTable();
+    refreshAll();
+  });
+
+  loadState();
+  renderTable();
+  refreshAll();
+  runSplash();
+</script>
+</body>
+</html>
